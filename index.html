@@ -1,0 +1,570 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app { font-family: 'Noto Sans KR', var(--font-sans), sans-serif; padding: 1rem; max-width: 680px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .hero { text-align: center; padding: 2rem 1rem 1rem; }
+  .mascot { font-size: 72px; margin-bottom: 0.5rem; display: block; }
+  .hero h1 { font-size: 22px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+  .hero p { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+
+  .category-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem; }
+  .cat-card { border-radius: var(--border-radius-lg); border: 2px solid transparent; padding: 1.2rem 1rem; text-align: center; cursor: pointer; transition: transform 0.15s, border-color 0.15s; user-select: none; }
+  .cat-card:hover { transform: scale(1.03); }
+  .cat-card:active { transform: scale(0.97); }
+  .cat-card.job { background: #EEF2FF; border-color: #C7D2FE; }
+  .cat-card.job:hover { border-color: #818CF8; }
+  .cat-card.hobby { background: #FEF3C7; border-color: #FDE68A; }
+  .cat-card.hobby:hover { border-color: #F59E0B; }
+  .cat-card.speech { background: #ECFDF5; border-color: #A7F3D0; }
+  .cat-card.speech:hover { border-color: #10B981; }
+  .cat-card.mix { background: #FDF2F8; border-color: #F9A8D4; }
+  .cat-card.mix:hover { border-color: #EC4899; }
+  .cat-icon { font-size: 36px; display: block; margin-bottom: 0.4rem; }
+  .cat-name { font-size: 14px; font-weight: 700; color: #374151; }
+  .cat-sub { font-size: 11px; color: #6B7280; margin-top: 2px; }
+
+  .quiz-header { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+  .back-btn { background: none; border: 0.5px solid var(--color-border-secondary); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-size: 13px; color: var(--color-text-secondary); }
+  .progress-wrap { flex: 1; }
+  .progress-bar-bg { height: 8px; border-radius: 99px; background: var(--color-background-secondary); overflow: hidden; }
+  .progress-bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #818CF8, #EC4899); transition: width 0.4s; }
+  .progress-text { font-size: 12px; color: var(--color-text-secondary); text-align: right; margin-top: 3px; }
+
+  .score-badge { background: #FEF3C7; border: 1.5px solid #FDE68A; border-radius: 99px; padding: 4px 12px; font-size: 13px; font-weight: 700; color: #92400E; }
+
+  .q-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.5rem 1.25rem; margin-bottom: 1rem; }
+  .q-type-badge { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 99px; padding: 3px 10px; margin-bottom: 0.75rem; }
+  .badge-job { background: #EEF2FF; color: #4338CA; }
+  .badge-hobby { background: #FEF3C7; color: #92400E; }
+  .badge-speech { background: #ECFDF5; color: #065F46; }
+  .badge-mix { background: #FDF2F8; color: #9D174D; }
+
+  .q-text { font-size: 16px; font-weight: 500; color: var(--color-text-primary); line-height: 1.6; margin-bottom: 1rem; }
+  .q-scenario { font-size: 13px; color: var(--color-text-secondary); background: var(--color-background-secondary); border-radius: 8px; padding: 10px 12px; margin-bottom: 1rem; line-height: 1.6; }
+
+  .q-type-label { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 0.5rem; font-weight: 500; }
+
+  .drag-area { min-height: 56px; border: 2px dashed var(--color-border-secondary); border-radius: 10px; padding: 8px 12px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 0.75rem; transition: border-color 0.2s, background 0.2s; }
+  .drag-area.drag-over { border-color: #818CF8; background: #EEF2FF; }
+  .word-bank { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1rem; }
+  .word-chip { background: var(--color-background-secondary); border: 1.5px solid var(--color-border-secondary); border-radius: 99px; padding: 7px 14px; font-size: 14px; cursor: grab; user-select: none; transition: background 0.1s, transform 0.1s; color: var(--color-text-primary); }
+  .word-chip:active { transform: scale(0.95); }
+  .word-chip.placed { background: #EEF2FF; border-color: #818CF8; color: #4338CA; cursor: pointer; }
+  .word-chip.disabled { opacity: 0.35; cursor: default; }
+
+  .choice-list { display: flex; flex-direction: column; gap: 10px; }
+  .choice-btn { background: var(--color-background-primary); border: 1.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 12px 16px; font-size: 14px; color: var(--color-text-primary); cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s; font-family: inherit; }
+  .choice-btn:hover:not(:disabled) { border-color: #818CF8; background: #EEF2FF; }
+  .choice-btn.correct { border-color: #10B981; background: #ECFDF5; color: #065F46; }
+  .choice-btn.wrong { border-color: #EF4444; background: #FEF2F2; color: #991B1B; }
+  .choice-btn:disabled { cursor: default; }
+
+  .sort-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+  .sort-item { background: var(--color-background-primary); border: 1.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 10px 14px; font-size: 14px; color: var(--color-text-primary); display: flex; align-items: center; gap: 10px; cursor: grab; user-select: none; }
+  .sort-item .drag-handle { color: var(--color-text-tertiary); font-size: 18px; }
+  .sort-item.dragging { opacity: 0.5; }
+  .sort-item.drag-above { border-top: 3px solid #818CF8; }
+
+  .submit-btn { width: 100%; padding: 13px; border-radius: var(--border-radius-lg); border: none; background: linear-gradient(135deg, #818CF8, #EC4899); color: white; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; transition: opacity 0.15s; margin-top: 0.5rem; }
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .feedback-box { border-radius: var(--border-radius-md); padding: 12px 16px; margin-top: 0.75rem; font-size: 14px; line-height: 1.6; display: none; }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; }
+  .feedback-box.fail { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
+  .feedback-box strong { font-weight: 700; }
+
+  .next-btn { width: 100%; padding: 12px; border-radius: var(--border-radius-lg); border: 1.5px solid #818CF8; background: white; color: #4338CA; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; margin-top: 8px; transition: background 0.15s; display: none; }
+  .next-btn.show { display: block; }
+  .next-btn:hover { background: #EEF2FF; }
+
+  .result-screen { text-align: center; padding: 2rem 1rem; }
+  .result-star { font-size: 64px; display: block; margin-bottom: 0.5rem; }
+  .result-title { font-size: 22px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 0.25rem; }
+  .result-sub { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .result-score-big { font-size: 48px; font-weight: 700; color: #4338CA; margin-bottom: 0.25rem; }
+  .result-score-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .result-msg { font-size: 15px; background: var(--color-background-secondary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; color: var(--color-text-primary); line-height: 1.7; margin-bottom: 1.5rem; text-align: left; }
+  .restart-btn { padding: 13px 2rem; border-radius: var(--border-radius-lg); border: none; background: linear-gradient(135deg, #818CF8, #EC4899); color: white; font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit; }
+
+  .stars-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 1rem; }
+  .star-item { font-size: 28px; }
+</style>
+
+<div id="app">
+  <div id="screen-home" class="screen active">
+    <div class="hero">
+      <span class="mascot">🌈</span>
+      <h1>평등 탐정단</h1>
+      <p>우리 모두 평등해요! 어떤 문제를 풀어볼까요?</p>
+    </div>
+    <div class="category-grid">
+      <div class="cat-card job" onclick="startQuiz('job')">
+        <span class="cat-icon">💼</span>
+        <div class="cat-name">직업 탐험</div>
+        <div class="cat-sub">모든 직업은 누구에게나!</div>
+      </div>
+      <div class="cat-card hobby" onclick="startQuiz('hobby')">
+        <span class="cat-icon">🎨</span>
+        <div class="cat-name">취미 대모험</div>
+        <div class="cat-sub">취미에는 규칙이 없어요</div>
+      </div>
+      <div class="cat-card speech" onclick="startQuiz('speech')">
+        <span class="cat-icon">💬</span>
+        <div class="cat-name">말 골라잡기</div>
+        <div class="cat-sub">어떤 말이 맞을까요?</div>
+      </div>
+      <div class="cat-card mix" onclick="startQuiz('mix')">
+        <span class="cat-icon">⭐</span>
+        <div class="cat-name">왕 도전 모드</div>
+        <div class="cat-sub">모든 문제 섞기!</div>
+      </div>
+    </div>
+    <p style="text-align:center; font-size:12px; color:var(--color-text-tertiary); margin-top:0.5rem;">각 카테고리마다 5문제 · 참신한 방식으로!</p>
+  </div>
+
+  <div id="screen-quiz" class="screen">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goHome()">← 홈</button>
+      <div class="progress-wrap">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="progress-text" id="prog-text">1 / 5</div>
+      </div>
+      <div class="score-badge">⭐ <span id="score-display">0</span></div>
+    </div>
+    <div id="q-container"></div>
+  </div>
+
+  <div id="screen-result" class="screen result-screen">
+    <span class="result-star" id="result-emoji">🏆</span>
+    <div class="result-title" id="result-title">훌륭해요!</div>
+    <div class="result-sub" id="result-sub">당신은 평등 탐정!</div>
+    <div class="result-score-big" id="result-score">0점</div>
+    <div class="result-score-label">5문제 중 <span id="result-correct">0</span>문제 정답</div>
+    <div class="stars-row" id="stars-row"></div>
+    <div class="result-msg" id="result-msg"></div>
+    <button class="restart-btn" onclick="goHome()">🌈 다시 도전하기</button>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = {
+  job: [
+    {
+      type: 'choice',
+      badge: 'badge-job',
+      badgeLabel: '직업 탐험',
+      q: '소방관이 되고 싶은 친구는?',
+      scenario: '지수(여자)와 민준(남자)이 "나 커서 소방관 할 거야!"라고 말했어요.',
+      choices: ['지수만 될 수 있어요', '민준만 될 수 있어요', '지수도 민준도 모두 될 수 있어요', '소방관은 특별한 사람만 돼요'],
+      answer: 2,
+      feedback_ok: '맞아요! 소방관은 남자든 여자든 누구나 될 수 있어요. 용기와 체력, 그리고 도움을 주고 싶은 마음이 중요하답니다! 🔥',
+      feedback_fail: '소방관은 누구나 될 수 있어요! 성별이 아니라 노력과 열정이 중요해요. 🔥'
+    },
+    {
+      type: 'drag',
+      badge: 'badge-job',
+      badgeLabel: '직업 탐험',
+      q: '직업과 어울리는 설명을 연결해요!',
+      scenario: '아래 직업들은 누가 할 수 있을까요? 알맞은 단어를 상자에 넣어봐요.',
+      dragPrompt: '"요리사"는 어떤 사람이 할 수 있나요?',
+      bank: ['남자만', '여자만', '누구나', '어른만'],
+      answer: '누구나',
+      feedback_ok: '훌륭해요! 요리사는 누구나 될 수 있어요. 세계적인 셰프 중에는 남성도 여성도 모두 있답니다! 👨‍🍳👩‍🍳',
+      feedback_fail: '요리사는 "누구나" 할 수 있어요! 남자 요리사, 여자 요리사 모두 멋지답니다. 🍳'
+    },
+    {
+      type: 'sort',
+      badge: 'badge-job',
+      badgeLabel: '직업 탐험',
+      q: '올바른 생각부터 순서대로 줄을 세워요!',
+      scenario: '직업에 대한 다음 생각들을 "가장 평등한 것"부터 순서대로 정렬해봐요.',
+      items: [
+        { id: 'a', text: '🌟 모든 직업은 남녀 모두 할 수 있어요', rank: 1 },
+        { id: 'b', text: '🤔 어떤 직업은 잘 맞는 성별이 있을 수 있어요', rank: 2 },
+        { id: 'c', text: '❌ 여자는 간호사, 남자는 의사가 되어야 해요', rank: 3 },
+      ],
+      feedback_ok: '완벽해요! 직업에는 성별 제한이 없어요. 의사, 간호사, 소방관, 요리사 — 모두 누구나 할 수 있답니다! 🌟',
+      feedback_fail: '가장 평등한 생각은 "모든 직업은 남녀 모두 할 수 있어요"예요! 🌟'
+    },
+    {
+      type: 'choice',
+      badge: 'badge-job',
+      badgeLabel: '직업 탐험',
+      q: '우주비행사가 되고 싶은 유나에게 뭐라고 할까요?',
+      scenario: '유나: "나는 커서 우주비행사가 될 거야!" 친구들이 뭐라고 해야 할까요?',
+      choices: ['"여자가 우주비행사?"', '"대단해! 열심히 공부해!"', '"그건 남자들이 하는 거야"', '"어려울 것 같은데..."'],
+      answer: 1,
+      feedback_ok: '맞아요! 꿈을 응원해줘야 해요. 실제로 여성 우주비행사들이 많이 있답니다! 🚀',
+      feedback_fail: '친구의 꿈을 응원해주세요! "대단해! 열심히 공부해!"가 가장 좋은 말이에요. 🚀'
+    },
+    {
+      type: 'drag',
+      badge: 'badge-job',
+      badgeLabel: '직업 탐험',
+      q: '대통령은 어떤 사람이 할 수 있나요?',
+      scenario: '선거에서 대통령을 뽑아요. 누가 대통령이 될 수 있을까요?',
+      dragPrompt: '알맞은 단어를 상자에 넣어봐요!',
+      bank: ['남자만', '여자만', '능력 있는 누구나', '나이 든 사람만'],
+      answer: '능력 있는 누구나',
+      feedback_ok: '정확해요! 대통령은 성별에 상관없이 능력 있는 사람이라면 누구나 될 수 있어요. 🇰🇷',
+      feedback_fail: '대통령은 "능력 있는 누구나" 될 수 있어요! 성별은 상관없답니다. 🌟'
+    },
+  ],
+  hobby: [
+    {
+      type: 'choice',
+      badge: 'badge-hobby',
+      badgeLabel: '취미 대모험',
+      q: '민호가 발레를 배우고 싶대요. 어떻게 생각하나요?',
+      scenario: '민호(남자): "나 발레 배우고 싶어!" 친구들의 반응은?',
+      choices: ['"발레는 여자들이 하는 거야"', '"좋아! 같이 배우자!"', '"그건 이상해"', '"남자는 태권도 해야지"'],
+      answer: 1,
+      feedback_ok: '맞아요! 발레는 남자도 여자도 함께 배울 수 있어요. 세계적인 남자 발레리노도 많답니다! 🩰',
+      feedback_fail: '발레는 누구나 배울 수 있어요! "좋아! 같이 배우자!"가 최고의 대답이에요. 🩰'
+    },
+    {
+      type: 'drag',
+      badge: 'badge-hobby',
+      badgeLabel: '취미 대모험',
+      q: '인형놀이는 누가 즐길 수 있나요?',
+      scenario: '장난감 가게에서 인형을 고르고 있어요.',
+      dragPrompt: '알맞은 단어를 상자에 넣어봐요!',
+      bank: ['여자아이만', '남자아이만', '모든 어린이', '아기만'],
+      answer: '모든 어린이',
+      feedback_ok: '훌륭해요! 인형놀이는 모든 어린이가 즐길 수 있어요. 장난감에는 성별이 없답니다! 🪆',
+      feedback_fail: '"모든 어린이"가 정답이에요! 좋아하는 장난감은 누구나 가지고 놀 수 있어요. 🪆'
+    },
+    {
+      type: 'sort',
+      badge: 'badge-hobby',
+      badgeLabel: '취미 대모험',
+      q: '취미에 대한 생각을 평등한 순서로 줄 세워요!',
+      scenario: '어떤 생각이 가장 평등할까요? 1등부터 순서대로 정렬해봐요.',
+      items: [
+        { id: 'a', text: '🌟 취미는 좋아하는 것이면 뭐든 괜찮아요', rank: 1 },
+        { id: 'b', text: '🤔 친구들이 이상하게 볼 수 있지만 괜찮아요', rank: 2 },
+        { id: 'c', text: '❌ 남자는 축구, 여자는 그림이 맞아요', rank: 3 },
+      ],
+      feedback_ok: '완벽해요! 취미는 자신이 좋아하는 것이면 뭐든 좋아요. 성별에 맞는 취미 같은 건 없답니다! 🎉',
+      feedback_fail: '가장 평등한 생각은 "취미는 좋아하는 것이면 뭐든 괜찮아요"예요! 🌟'
+    },
+    {
+      type: 'choice',
+      badge: 'badge-hobby',
+      badgeLabel: '취미 대모험',
+      q: '서연이가 게임을 즐겨해요. 어떻게 생각하나요?',
+      scenario: '서연(여자): "나 게임 엄청 잘해!" 친구들의 반응은?',
+      choices: ['"여자가 게임을 해?"', '"대단하다! 어떤 게임이야?"', '"게임은 남자들 거야"', '"그러다 공부 못 하겠다"'],
+      answer: 1,
+      feedback_ok: '맞아요! 게임도 누구나 즐길 수 있어요. 여성 프로게이머도 많이 있답니다! 🎮',
+      feedback_fail: '"대단하다! 어떤 게임이야?"가 가장 좋은 반응이에요. 게임은 누구나 즐길 수 있어요! 🎮'
+    },
+    {
+      type: 'drag',
+      badge: 'badge-hobby',
+      badgeLabel: '취미 대모험',
+      q: '요리 취미는 누가 가질 수 있나요?',
+      scenario: '요리 교실에 등록하려고 해요.',
+      dragPrompt: '알맞은 단어를 상자에 드래그해요!',
+      bank: ['아빠만', '엄마만', '할머니만', '가족 모두'],
+      answer: '가족 모두',
+      feedback_ok: '훌륭해요! 요리는 가족 모두가 즐길 수 있어요. 아빠, 엄마, 할아버지, 할머니, 오빠, 언니 모두요! 🍳',
+      feedback_fail: '"가족 모두"가 정답이에요! 요리는 남녀노소 모두 배울 수 있어요. 👨‍🍳👩‍🍳'
+    },
+  ],
+  speech: [
+    {
+      type: 'choice',
+      badge: 'badge-speech',
+      badgeLabel: '말 골라잡기',
+      q: '청소를 돕는 남자아이에게 어떻게 말할까요?',
+      scenario: '수현이(남자)가 집 청소를 열심히 하고 있어요. 뭐라고 칭찬해야 할까요?',
+      choices: ['"남자애가 청소도 잘하네?"', '"와, 열심히 하는구나!"', '"역시 남자는 힘이 세서 청소도 잘해"', '"여자처럼 청소를 잘하네"'],
+      answer: 1,
+      feedback_ok: '맞아요! "열심히 하는구나!"가 최고의 칭찬이에요. 청소는 모두가 함께 해야 해요! 🧹',
+      feedback_fail: '"와, 열심히 하는구나!"가 가장 좋은 말이에요. 청소에 남녀가 따로 없어요! 🧹'
+    },
+    {
+      type: 'drag',
+      badge: 'badge-speech',
+      badgeLabel: '말 골라잡기',
+      q: '친구가 울고 있을 때 어떻게 말할까요?',
+      scenario: '남자친구 재호가 슬퍼서 울고 있어요. 뭐라고 할까요?',
+      dragPrompt: '가장 좋은 말을 골라봐요!',
+      bank: ['"남자가 왜 울어?"', '"괜찮아, 힘내!"', '"남자답지 못하게"', '"꾸준히 참아야지"'],
+      answer: '괜찮아, 힘내!',
+      feedback_ok: '훌륭해요! 남자도 울 수 있어요. 슬플 때 우는 건 자연스러운 감정 표현이에요! 🤗',
+      feedback_fail: '"괜찮아, 힘내!"가 가장 좋은 말이에요. 남자도 울 수 있답니다! 🤗'
+    },
+    {
+      type: 'choice',
+      badge: 'badge-speech',
+      badgeLabel: '말 골라잡기',
+      q: '여자아이가 축구를 잘할 때 뭐라고 할까요?',
+      scenario: '지민(여자)이 축구 경기에서 멋진 골을 넣었어요!',
+      choices: ['"여자치고는 잘하네"', '"진짜 잘했어! 대단해!"', '"여자가 축구를 해?"', '"남자들이랑 해도 되겠는데?"'],
+      answer: 1,
+      feedback_ok: '맞아요! "진짜 잘했어! 대단해!"가 최고의 응원이에요. 성별 비교 없이 순수하게 칭찬해요! ⚽',
+      feedback_fail: '"진짜 잘했어! 대단해!"가 가장 좋은 말이에요. "여자치고는"이라는 말은 좋지 않아요! ⚽'
+    },
+    {
+      type: 'sort',
+      badge: 'badge-speech',
+      badgeLabel: '말 골라잡기',
+      q: '아빠가 요리할 때 좋은 말부터 순서대로!',
+      scenario: '아빠가 주방에서 요리를 하고 있어요. 어떤 말이 가장 좋을까요?',
+      items: [
+        { id: 'a', text: '🌟 "아빠 요리 냄새 좋아! 맛있겠다!"', rank: 1 },
+        { id: 'b', text: '🤔 "아빠도 요리할 줄 알았어?"', rank: 2 },
+        { id: 'c', text: '❌ "요리는 엄마가 해야 하는데..."', rank: 3 },
+      ],
+      feedback_ok: '완벽해요! 요리는 엄마만 하는 게 아니에요. 아빠도, 오빠도, 누구나 요리할 수 있어요! 👨‍🍳',
+      feedback_fail: '가장 좋은 말은 "아빠 요리 냄새 좋아!"예요. 가사는 가족 모두가 함께 해요! 🌟'
+    },
+    {
+      type: 'choice',
+      badge: 'badge-speech',
+      badgeLabel: '말 골라잡기',
+      q: '분홍색을 좋아하는 남자아이에게 뭐라고 할까요?',
+      scenario: '준서(남자)가 분홍색 가방을 메고 학교에 왔어요.',
+      choices: ['"남자가 분홍색?"', '"예쁜 가방이다!"', '"여자 가방 들고 왔네"', '"다른 색으로 바꿔"'],
+      answer: 1,
+      feedback_ok: '맞아요! 색깔에는 남자 색, 여자 색이 따로 없어요. "예쁜 가방이다!"가 최고의 반응이에요! 🎒',
+      feedback_fail: '"예쁜 가방이다!"가 가장 좋은 말이에요. 분홍색은 누구나 좋아할 수 있어요! 🎒'
+    },
+  ],
+};
+
+let currentCategory = '';
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let correctCount = 0;
+let answered = false;
+let draggedEl = null;
+let draggedItem = null;
+let sortDragEl = null;
+let sortDragOverEl = null;
+
+function shuffleArr(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function startQuiz(cat) {
+  currentCategory = cat;
+  if (cat === 'mix') {
+    let all = [];
+    ['job','hobby','speech'].forEach(c => {
+      all = all.concat(QUESTIONS[c].map(q => ({...q, _cat: c})));
+    });
+    currentQuestions = shuffleArr(all).slice(0, 5);
+  } else {
+    currentQuestions = shuffleArr(QUESTIONS[cat]).slice(0, 5);
+  }
+  currentIndex = 0; score = 0; correctCount = 0;
+  document.getElementById('screen-home').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  renderQuestion();
+}
+
+function goHome() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-home').classList.add('active');
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  const total = currentQuestions.length;
+  document.getElementById('prog-fill').style.width = (currentIndex / total * 100) + '%';
+  document.getElementById('prog-text').textContent = (currentIndex + 1) + ' / ' + total;
+  document.getElementById('score-display').textContent = score;
+
+  let html = '';
+  html += `<div class="q-card">`;
+  html += `<span class="q-type-badge ${q.badge}">${q.badgeLabel}</span>`;
+  html += `<div class="q-text">${q.q}</div>`;
+  if (q.scenario) html += `<div class="q-scenario">💭 ${q.scenario}</div>`;
+
+  if (q.type === 'choice') {
+    html += `<div class="q-type-label">👇 알맞은 답을 골라봐요!</div>`;
+    html += `<div class="choice-list">`;
+    q.choices.forEach((c, i) => {
+      html += `<button class="choice-btn" onclick="pickChoice(${i})">${String.fromCharCode(9312 + i)} ${c}</button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'drag') {
+    html += `<div class="q-type-label">✋ 단어를 드래그해서 상자에 놓아봐요!</div>`;
+    if (q.dragPrompt) html += `<div style="font-size:14px;color:var(--color-text-secondary);margin-bottom:8px;">${q.dragPrompt}</div>`;
+    html += `<div class="drag-area" id="drop-zone" ondragover="onDragOver(event)" ondrop="onDrop(event)" ondragleave="onDragLeave(event)">
+      <span id="drop-placeholder" style="color:var(--color-text-tertiary);font-size:13px;">여기에 놓아요!</span>
+    </div>`;
+    html += `<div class="word-bank" id="word-bank">`;
+    shuffleArr(q.bank).forEach(w => {
+      html += `<div class="word-chip" draggable="true" id="chip-${w}" ondragstart="onDragStart(event,'${w}')" ondragend="onDragEnd(event)">${w}</div>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'sort') {
+    html += `<div class="q-type-label">🔃 드래그해서 순서를 맞춰봐요! (1등 = 가장 평등한 생각)</div>`;
+    const shuffled = shuffleArr(q.items);
+    html += `<div class="sort-list" id="sort-list">`;
+    shuffled.forEach((item, i) => {
+      html += `<div class="sort-item" draggable="true" data-id="${item.id}" 
+        ondragstart="onSortDragStart(event)" ondragover="onSortDragOver(event)" 
+        ondrop="onSortDrop(event)" ondragend="onSortDragEnd(event)">
+        <i class="ti ti-grip-vertical drag-handle" aria-hidden="true"></i>
+        <span>${item.text}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  html += `<div class="feedback-box" id="feedback-box"></div>`;
+  html += `<button class="submit-btn" id="submit-btn" onclick="submitAnswer()">✅ 확인하기!</button>`;
+  html += `<button class="next-btn" id="next-btn" onclick="nextQuestion()">${currentIndex < currentQuestions.length - 1 ? '다음 문제 →' : '결과 보기! 🎉'}</button>`;
+
+  document.getElementById('q-container').innerHTML = html;
+}
+
+function pickChoice(i) {
+  if (answered) return;
+  document.querySelectorAll('.choice-btn').forEach((b, j) => {
+    b.classList.remove('correct', 'wrong');
+    if (j === i) b.classList.add(i === currentQuestions[currentIndex].answer ? 'correct' : 'wrong');
+    if (j === currentQuestions[currentIndex].answer && i !== j) b.classList.add('correct');
+    b.disabled = true;
+  });
+  finalize(i === currentQuestions[currentIndex].answer);
+}
+
+let droppedWord = null;
+function onDragStart(e, word) {
+  draggedEl = e.target; draggedEl.style.opacity = '0.5';
+  e.dataTransfer.setData('text', word);
+}
+function onDragEnd(e) { if (draggedEl) { draggedEl.style.opacity = ''; draggedEl = null; } }
+function onDragOver(e) { e.preventDefault(); document.getElementById('drop-zone').classList.add('drag-over'); }
+function onDragLeave(e) { document.getElementById('drop-zone').classList.remove('drag-over'); }
+function onDrop(e) {
+  e.preventDefault();
+  if (answered) return;
+  const word = e.dataTransfer.getData('text');
+  droppedWord = word;
+  const zone = document.getElementById('drop-zone');
+  zone.classList.remove('drag-over');
+  const placeholder = document.getElementById('drop-placeholder');
+  if (placeholder) placeholder.remove();
+  zone.innerHTML = `<div class="word-chip placed" onclick="removeFromZone('${word}')">${word} ✕</div>`;
+  const chip = document.getElementById('chip-' + word);
+  if (chip) chip.classList.add('disabled');
+}
+function removeFromZone(word) {
+  if (answered) return;
+  droppedWord = null;
+  const zone = document.getElementById('drop-zone');
+  zone.innerHTML = `<span id="drop-placeholder" style="color:var(--color-text-tertiary);font-size:13px;">여기에 놓아요!</span>`;
+  const chip = document.getElementById('chip-' + word);
+  if (chip) chip.classList.remove('disabled');
+}
+
+function onSortDragStart(e) { sortDragEl = e.currentTarget; sortDragEl.classList.add('dragging'); }
+function onSortDragEnd(e) { if (sortDragEl) { sortDragEl.classList.remove('dragging'); sortDragEl = null; } document.querySelectorAll('.sort-item').forEach(el => el.classList.remove('drag-above')); }
+function onSortDragOver(e) { e.preventDefault(); const target = e.currentTarget; if (target !== sortDragEl) { target.classList.add('drag-above'); } }
+function onSortDrop(e) {
+  e.preventDefault();
+  const target = e.currentTarget;
+  target.classList.remove('drag-above');
+  if (!sortDragEl || sortDragEl === target) return;
+  const list = document.getElementById('sort-list');
+  const items = [...list.children];
+  const fromIdx = items.indexOf(sortDragEl);
+  const toIdx = items.indexOf(target);
+  if (fromIdx < toIdx) list.insertBefore(sortDragEl, target.nextSibling);
+  else list.insertBefore(sortDragEl, target);
+}
+
+function submitAnswer() {
+  if (answered) return;
+  const q = currentQuestions[currentIndex];
+  let correct = false;
+
+  if (q.type === 'drag') {
+    if (!droppedWord) { alert('단어를 상자에 넣어봐요!'); return; }
+    correct = droppedWord === q.answer;
+    const zone = document.getElementById('drop-zone');
+    zone.innerHTML = `<div class="word-chip ${correct ? 'placed' : ''}" style="${correct ? '' : 'background:#FEF2F2;border-color:#EF4444;color:#991B1B;'}">${droppedWord}</div>`;
+    document.querySelectorAll('.word-chip:not(.placed)').forEach(c => c.style.pointerEvents = 'none');
+    finalize(correct);
+  } else if (q.type === 'sort') {
+    const list = document.getElementById('sort-list');
+    const order = [...list.children].map(el => el.dataset.id);
+    correct = order[0] === q.items.find(i => i.rank === 1).id;
+    const correctOrder = [...q.items].sort((a, b) => a.rank - b.rank);
+    document.getElementById('sort-list').innerHTML = correctOrder.map((item, i) => `
+      <div class="sort-item" style="${i === 0 ? 'border-color:#10B981;background:#ECFDF5;' : i === 2 ? 'border-color:#EF4444;background:#FEF2F2;' : ''}">
+        <span style="font-size:16px;">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</span>
+        <span>${item.text}</span>
+      </div>`).join('');
+    finalize(correct);
+  } else if (q.type === 'choice') {
+    alert('선택지를 먼저 골라봐요!');
+    return;
+  }
+}
+
+function finalize(correct) {
+  answered = true;
+  const q = currentQuestions[currentIndex];
+  if (correct) { score += 20; correctCount++; }
+  document.getElementById('score-display').textContent = score;
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box show ' + (correct ? 'ok' : 'fail');
+  fb.innerHTML = (correct ? '<strong>🎉 정답이에요!</strong> ' : '<strong>😅 아쉬워요!</strong> ') + (correct ? q.feedback_ok : q.feedback_fail);
+  document.getElementById('submit-btn').style.display = 'none';
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex >= currentQuestions.length) {
+    showResult();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResult() {
+  document.getElementById('screen-quiz').classList.remove('active');
+  document.getElementById('screen-result').classList.add('active');
+  document.getElementById('prog-fill').style.width = '100%';
+  document.getElementById('result-score').textContent = score + '점';
+  document.getElementById('result-correct').textContent = correctCount;
+
+  const stars = document.getElementById('stars-row');
+  const starCount = correctCount >= 5 ? 5 : correctCount >= 4 ? 4 : correctCount >= 3 ? 3 : correctCount >= 2 ? 2 : 1;
+  stars.innerHTML = Array.from({length: 5}, (_, i) => `<span class="star-item">${i < starCount ? '⭐' : '☆'}</span>`).join('');
+
+  let emoji, title, sub, msg;
+  if (correctCount === 5) {
+    emoji = '🏆'; title = '완벽한 평등 탐정!'; sub = '당신은 양성평등 박사!';
+    msg = '와우! 모든 문제를 맞혔어요! 🎉 당신은 양성평등에 대해 정말 잘 알고 있네요. 모든 사람은 성별에 관계없이 자신이 원하는 꿈을 펼칠 수 있어요. 이 생각을 친구들에게도 나눠줘요!';
+  } else if (correctCount >= 3) {
+    emoji = '🌟'; title = '멋진 평등 탐정!'; sub = '조금만 더 배우면 완벽해요!';
+    msg = '잘했어요! 🌟 양성평등에 대해 많이 알고 있네요. 틀린 문제도 다시 도전해보세요. 우리 모두 함께 배우면 더 평등한 세상이 된답니다!';
+  } else {
+    emoji = '🌈'; title = '성장 중인 평등 탐정!'; sub = '다시 도전해봐요!';
+    msg = '괜찮아요! 🌈 양성평등은 배워가는 거예요. 모든 사람은 성별에 관계없이 꿈을 가질 수 있어요. 다시 도전해서 더 많이 배워봐요!';
+  }
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-sub').textContent = sub;
+  document.getElementById('result-msg').textContent = msg;
+}
+</script>
